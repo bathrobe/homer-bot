@@ -37,12 +37,11 @@ export function repeatedWords(ownMessages: any[]): string[] {
     .map(([word, count]) => `${word} (${count})`);
 }
 
-export function buildHabitNoteLines(visibleMessages: any[], homerDid: string): string[] {
+export function buildHabitNoteLines(visibleMessages: any[], homerDid: string, minimum: number = config.caps.heartbeatMinOtherMessages): string[] {
   const ownMessages = visibleMessages.filter((message) => message.sender?.did === homerDid).slice(-RECENT_OWN_MESSAGES);
   if (ownMessages.length === 0) return [];
   const lines: string[] = [];
   const newFromOthers = otherMessagesSinceHomerSpoke(visibleMessages, homerDid).length;
-  const minimum = config.caps.heartbeatMinOtherMessages;
   const paceVerdict = newFromOthers < minimum ? ` under ${minimum}, so this tick is reactions only (a reply to someone who said your name is still fine).` : "";
   lines.push(`- ${newFromOthers} messages from other people since your last message.${paceVerdict}`);
 

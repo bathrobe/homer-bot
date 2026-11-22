@@ -12,6 +12,7 @@ export const fixtureMessages = [
     reactions: [{ value: "💜", sender: { did: HOMER_DID } }, { value: "😂", sender: { did: JOE_DID } }],
   },
   { id: "3msg000000002", text: "@winedark.ink hello", sender: { did: JOE_DID }, reactions: [] },
+  { id: "3msg000000003", text: "soup was good", sender: { did: JOE_DID }, reactions: [{ value: "😂", sender: { did: JOE_DID } }] },
 ];
 
 export function makeContext(overrides: Partial<PlanCheckContext> = {}): PlanCheckContext {

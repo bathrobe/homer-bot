@@ -27,7 +27,7 @@ export function isPublicWebUrl(url: string): boolean {
 
 const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_FIELD_CHARACTERS);
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   const named: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
   return text
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))

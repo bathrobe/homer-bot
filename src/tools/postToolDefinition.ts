@@ -34,6 +34,7 @@ export const postToolDefinition = {
               emoji: { type: "string", description: "react only: one emoji" },
               text: { type: "string", description: "text only: the message to send" },
               replyTo: { type: "string", description: `text or meme: quote-reply this message; ${messageIdDescription}` },
+              template: { type: "string", description: "text only, optional: the id of the text meme template this text fills, e.g. t594" },
               file: { type: "string", description: "meme only: exact filename from the catalog" },
               caption: { type: "string", description: "meme only, optional: a short line sent with it" },
               onTheNose: {

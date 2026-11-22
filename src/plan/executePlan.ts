@@ -20,7 +20,7 @@ export function describeAction(action: PostAction): string {
   const replyPart = "replyTo" in action && action.replyTo ? ` (reply to {${action.replyTo}})` : "";
   if (action.type === "react") return `react ${action.emoji} on {${action.messageId}}`;
   if (action.type === "playlist_add") return `playlist_add the video in {${action.messageId}}`;
-  if (action.type === "text") return `text${replyPart}: "${action.text}"`;
+  if (action.type === "text") return `text${action.template ? ` [template ${action.template}]` : ""}${replyPart}: "${action.text}"`;
   const captionPart = action.caption ? ` caption: "${action.caption}"` : "";
   const onTheNosePart = action.onTheNose ? ` [on the nose: ${action.onTheNose.why}]` : "";
   return `meme ${action.file}${replyPart}${captionPart}${onTheNosePart}`;

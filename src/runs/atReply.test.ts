@@ -25,7 +25,7 @@ describe("runAtReply", () => {
     expect(world.savedState.atReplyTimesByConvo[TEST_DM_CONVO_ID]).toHaveLength(1);
     expect(world.savedState.skippedMentionIds).toEqual([]);
     expect(world.firstUserMessage()).toContain(`"@winedark.ink hello" {${MENTION_ID}}`);
-    expect(world.modelCalls[0].tools.map((tool: any) => tool.function.name)).toEqual(["post", "search_chat", "search_bluesky", "bluesky_user_posts", "read_link"]);
+    expect(world.modelCalls[0].tools.map((tool: any) => tool.function.name)).toEqual(["post", "search_chat", "search_bluesky", "bluesky_user_posts", "read_link", "web_search", "web_fetch"]);
     expect(world.dependencies.loadSendableMemes).toHaveBeenCalled(); // the catalog is part of an @-reply
     expect(world.dependencies.createSession).toHaveBeenCalledTimes(1); // one login for the check and the run
   });

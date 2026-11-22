@@ -12,6 +12,7 @@ const textActionSchema = z.object({
   type: z.literal("text"),
   text: z.string(),
   replyTo: z.string().min(1).optional(),
+  template: z.string().min(1).optional(), // a text meme: the id of the template this text fills (plan/textTemplateRule.ts)
 });
 
 const memeActionSchema = z.object({
@@ -64,7 +65,7 @@ export function parsePostArguments(rawArguments: unknown): { ok: true; plan: Pos
     ok: false,
     error:
       `the post arguments have the wrong shape: ${problems}. ` +
-      `each action needs a "type" of "react" (messageId, emoji), "text" (text, optional replyTo), ` +
+      `each action needs a "type" of "react" (messageId, emoji), "text" (text, optional replyTo, template), ` +
       `"meme" (file, optional caption, replyTo, onTheNose) or "playlist_add" (messageId). call post again with the fixed plan.`,
   };
 }

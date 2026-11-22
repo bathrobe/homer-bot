@@ -20,6 +20,7 @@ export type HeartbeatNotesInput = {
   shortHandleByDid?: Record<string, string>;
   timeZone?: string;
   operatorNote?: string; // `pnpm tick --note "..."`, test DM only
+  textMemeTick?: boolean; // `pnpm tick --text-meme`: this tick's move is a text meme
   launchThemeUntil?: string | null; // the brief is added while this date is in the future
   launchBriefText?: string; // prompts/launch.md, read by the caller
 };
@@ -55,6 +56,7 @@ export function buildHeartbeatNotes(input: HeartbeatNotesInput): string {
   if (newestMessage?.sender?.did === homerDid) lines.push("- nobody has spoken since your last post.");
   lines.push(...buildHabitNoteLines(visibleMessages, homerDid));
   if (describePartOfDay(nowMs, timeZone) === "morning") lines.push("- the morning gm is sent by a separate run, not this one.");
+  if (input.textMemeTick) lines.push("- this tick is for a text meme: your move is one `text` with a `template`, built the usual way. if no template fits, skip.");
   if (input.operatorNote) lines.push(`- note from joe (your operator) for this run: ${input.operatorNote}`);
   const notes = `run notes (heartbeat):\n${lines.join("\n")}`;
   const launchThemeOn = input.launchBriefText && isLaunchThemeOn(input.launchThemeUntil, nowMs);
@@ -64,6 +66,7 @@ export function buildHeartbeatNotes(input: HeartbeatNotesInput): string {
 export type RunHeartbeatOptions = {
   dryRun: boolean;
   operatorNote?: string;
+  textMemeTick?: boolean; // Joe asked for a text meme (`pnpm tick --text-meme`); the plan check holds the run to it
   dependencies?: RunSharedOptions["dependencies"]; // tests inject fakes
 };
 
@@ -77,14 +80,17 @@ export async function runHeartbeat(options: RunHeartbeatOptions): Promise<RunRes
     runKind: "heartbeat",
     skillFile: "heartbeat.md",
     includeMemeCatalog: true,
-    buildLookupTools: createLookupTools, // search_chat, search_bluesky, bluesky_user_posts, read_link; 4 calls per run shared
+    includeTextTemplates: true,
+    buildLookupTools: createLookupTools, // search_chat, search_bluesky, bluesky_user_posts, read_link, web_search, web_fetch; 4 calls per run shared
     dryRun: options.dryRun,
+    extraPlanCheckContext: { requireTextTemplate: options.textMemeTick },
     dependencies: options.dependencies,
     buildRunNotes: (context) =>
       buildHeartbeatNotes({
         ...context,
         timeZone: config.schedule.timeZone,
         operatorNote: options.operatorNote,
+        textMemeTick: options.textMemeTick,
         launchThemeUntil: pickLaunchThemeUntil(context.state.launchThemeUntil),
         launchBriefText: readLaunchBrief(),
       }),

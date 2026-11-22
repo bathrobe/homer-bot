@@ -2,6 +2,7 @@
 // ([] = passes). See spec.md > Plan check. Shape rules (gm, @-reply) and text hygiene are in planShapeRules.ts; meme rules in memeRules.ts.
 import { config } from "../config.ts";
 import type { MemeUsage } from "../memes/usage.ts";
+import type { TextTemplateUsage } from "../runs/runTextTemplates.ts";
 import type { PostPlan } from "../tools/post.ts";
 
 export type RunKind = "heartbeat" | "gm" | "at-reply" | "welcome";
@@ -16,6 +17,8 @@ export type PlanCheckContext = {
   heartbeatMinOtherMessages?: number; // defaults to config.caps (heartbeatPaceRules.ts)
   // This conversation's catalog + meme usage (memes/usage.ts > memeUsageForConvo). Left out = every meme action is rejected.
   memeUsage?: MemeUsage;
+  textTemplateUsage?: TextTemplateUsage; // this conversation's text meme templates. Left out = any `template` is rejected.
+  requireTextTemplate?: boolean; // `pnpm tick --text-meme`: a plan that sends anything must include a text meme
   newcomerNames?: string[]; // welcome run: short names that need an epithet (welcome/welcomeRule.ts)
   playlistVideoIds?: string[]; // video ids already on the playlist (playlist/playlistRule.ts)
 };
@@ -54,24 +57,22 @@ export function checkRealMessageIds(plan: PostPlan, context: PlanCheckContext): 
   return errors;
 }
 
+// One Homer reaction per message, for good: once he has reacted to a message (any emoji), he leaves it alone.
 export function checkNoRepeatReactions(plan: PostPlan, context: PlanCheckContext): string[] {
   const messageById = new Map(context.messages.map((message) => [message.id, message]));
-  const reactionsInThisPlan = new Set<string>();
+  const messagesReactedToInThisPlan = new Set<string>();
   const errors: string[] = [];
   plan.actions.forEach((action, index) => {
     if (action.type !== "react") return;
-    const key = `${action.messageId} ${action.emoji}`;
     const existingReactions = messageById.get(action.messageId)?.reactions ?? [];
-    const homerAlreadyReacted = existingReactions.some(
-      (reaction: any) => reaction.value === action.emoji && reaction.sender?.did === context.homerDid,
-    );
-    if (homerAlreadyReacted || reactionsInThisPlan.has(key)) {
-      const where = homerAlreadyReacted ? "you already reacted" : "this plan already reacts";
+    const homerAlreadyReacted = existingReactions.some((reaction: any) => reaction.sender?.did === context.homerDid);
+    if (homerAlreadyReacted || messagesReactedToInThisPlan.has(action.messageId)) {
+      const where = homerAlreadyReacted ? "you already have a reaction on" : "this plan already reacts to";
       errors.push(
-        `action ${index + 1} (react): ${where} ${action.emoji} on message ${action.messageId}. pick a different emoji or a different message, or drop it.`,
+        `action ${index + 1} (react): ${where} message ${action.messageId}. one reaction per message: pick a message you haven't reacted to, or drop it.`,
       );
     }
-    reactionsInThisPlan.add(key);
+    messagesReactedToInThisPlan.add(action.messageId);
   });
   return errors;
 }

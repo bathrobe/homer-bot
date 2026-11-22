@@ -18,6 +18,7 @@ export type HomerState = {
   skippedMentionIds: string[]; // @s deliberately not answered
   atReplyTimesByConvo: Record<string, string[]>; // ISO times of answered @s, for the budget
   memeLastUsed: Record<string, Record<string, string>>; // convoId -> meme file -> ISO time
+  textTemplateLastUsed: Record<string, Record<string, string>>; // convoId -> text meme template id -> ISO time
   lastOverrideAtByConvo: Record<string, string>; // convoId -> ISO time of last on-the-nose override
   lastAlertDate: string | null; // ET date of the last operator alert (one per day)
   failedAttemptsByTrigger: Record<string, number>; // e.g. { heartbeat: 1 } in the current window
@@ -39,6 +40,7 @@ export function createDefaultState(): HomerState {
     skippedMentionIds: [],
     atReplyTimesByConvo: {},
     memeLastUsed: {},
+    textTemplateLastUsed: {},
     lastOverrideAtByConvo: {},
     lastAlertDate: null,
     failedAttemptsByTrigger: {},

@@ -11,10 +11,10 @@ describe("heartbeat habit notes", () => {
   });
 
   it("counts new messages from others and calls a quiet room reactions only", () => {
-    const [paceLine] = buildHabitNoteLines([homerSays("h1", "soup"), joeSays("j1")], HOMER_DID);
+    const [paceLine] = buildHabitNoteLines([homerSays("h1", "soup"), joeSays("j1")], HOMER_DID, 4);
     expect(paceLine).toContain("- 1 messages from other people since your last message. under 4, so this tick is reactions only");
     const busy = [homerSays("h1", "soup"), ...["j1", "j2", "j3", "j4"].map(joeSays)];
-    expect(buildHabitNoteLines(busy, HOMER_DID)[0]).toBe("- 4 messages from other people since your last message.");
+    expect(buildHabitNoteLines(busy, HOMER_DID, 4)[0]).toBe("- 4 messages from other people since your last message.");
   });
 
   it("gives the mix of his recent messages", () => {

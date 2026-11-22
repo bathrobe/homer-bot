@@ -17,6 +17,8 @@ export const config = {
   launchThemeUntil: null as string | null, // fallback only: the live value is state.json's launchThemeUntil (set by acceptGroup.ts)
 
   memeCatalogPath: "memes/catalog.yaml", // relative to the repo root (where pnpm runs)
+  textCatalogPath: "memes/text-catalog.yaml", // text meme templates; private, may be missing (then Homer has none)
+  textTemplateCooldownDays: 14, // a text meme template is `spent` in a conversation for this long after Homer uses it
   memeFolder: join(homedir(), "Pictures", "Memes"), // the image files; checkCatalog looks here
 
   memeCooldown: {
@@ -37,7 +39,7 @@ export const config = {
     messagesPerRun: 5, // text + meme actions
     reactionsPerRun: 3,
     lookupsPerRun: 4,
-    heartbeatMinOtherMessages: 4, // fewer than this from other people since Homer last spoke: the heartbeat may only react
+    heartbeatMinOtherMessages: 0, // fewer than this from other people since Homer last spoke: the heartbeat may only react. 0 = off (was 4 until 2026-11-22: the chat is quiet, let him talk)
     searchChatPagesPerCall: 30,
     atRepliesPerWindow: 4, // full answers per conversation per window; the next @ gets one brush-off, then skips
     atReplyWindowMinutes: 15,

@@ -19,6 +19,7 @@ export type RunSharedOptions = {
   // Heartbeat and @-reply: put the tagged meme catalog in the prompt and allow meme actions.
   // Left out (gm): no catalog, and the plan check rejects any meme action.
   includeMemeCatalog?: boolean;
+  includeTextTemplates?: boolean; // heartbeat: put the text meme templates in the prompt and allow `template` on a text
   // Built once the run has its session and conversation (search_chat reads that conversation only).
   // Left out: the model gets no lookups.
   buildLookupTools?: (context: { session: any; convoId: string; shortHandleByDid: Record<string, string>; messages?: any[] }) => LookupTools;
@@ -40,6 +41,6 @@ export type RunResult = {
   convoId: string;
 };
 
-export function composeFirstUserMessage(parts: { transcript: string; catalogText?: string; runNotes: string }): string {
-  return [parts.transcript, parts.catalogText, parts.runNotes].filter(Boolean).join("\n\n");
+export function composeFirstUserMessage(parts: { transcript: string; catalogText?: string; textCatalogText?: string; runNotes: string }): string {
+  return [parts.transcript, parts.catalogText, parts.textCatalogText, parts.runNotes].filter(Boolean).join("\n\n");
 }

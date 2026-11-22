@@ -131,7 +131,7 @@ or `content_filter` counts as an error.
 
 ### Lookup tools
 
-Read-only. Nothing leaves the process except the search query and, for `bluesky_user_posts`, the handle. `read_link` (`tools/readLink.ts`, `tools/linkPreview.ts`) returns the site, title and description of a link in a transcript message; the model passes a message id, never a URL, so the only thing that leaves is a GET to a link a member posted.
+Read-only. Nothing leaves the process except the search query (to Bluesky, or to Brave for `web_search`) and, for `bluesky_user_posts`, the handle. `read_link` (`tools/readLink.ts`, `tools/linkPreview.ts`) returns the site, title and description of a link in a transcript message; the model passes a message id, never a URL, so the only thing that leaves is a GET to a link a member posted.
 
 - **`search_chat({keywords, before?})`** — Implements: `prd.md > Callback`.
   Pages back through `getMessages` (100 per request, up to 30 pages per call) and returns messages containing any keyword: ID, sender, date, text. Returns "no matches" plainly when empty. History begins when Homer joined the group; older messages are not available on the platform.
@@ -139,6 +139,10 @@ Read-only. Nothing leaves the process except the search query and, for `bluesky_
   `app.bsky.feed.searchPosts` through Homer's session. Returns up to 10 posts: author handle, text, link. No write calls.
 - **`bluesky_user_posts({handle, query?, portrait?})`** — one account's public posts.
   `getProfile`, then `getAuthorFeed` (latest 10, no replies or reposts) or `searchPosts` with `author` when `query` is given. `portrait: true` (for a dactyl request) pages up to 3×100 of their own posts and returns the 10 most-engaged (likes + reposts + replies + quotes) and the latest 10, in one lookup (`tools/authorFeed.ts`). `handle` is a full handle or a member's short name. A chat member is refused unless they sent a message in the run's transcript or their handle is typed in it; non-members are always allowed. No write calls.
+- **`web_search({query})`** — the open web, through the Brave Search API (`tools/webSearch.ts`).
+  One GET to `api.search.brave.com` with the query; the key is `BRAVE_SEARCH_API_KEY` in `.env`. Returns up to 5 results: title, site, age, snippet, URL. No write calls.
+- **`web_fetch({url})`** — one public page's title and readable text, up to 4000 characters (`tools/webFetch.ts`).
+  One GET; redirects (at most 3) are followed by hand and every hop must pass `isPublicWebUrl` (no localhost, bare IPs or local names). Scripts, styles and page chrome are dropped. Only the URL leaves. No write calls.
 - Shared cap: 4 lookup calls per run.
 
 ### The `post` tool

@@ -28,9 +28,9 @@ Everything is tried first in the test DM between Homer and @joetforhire.com.
 
 - **Trigger:** every 5 hours, 6:30am to midnight ET (four ticks a day). Only while Joe's laptop is on.
 - **Does:** follows Signal Homer's heartbeat format (`skills/heartbeat.md`): glance at the room, pick one move, do it. Artifact over commentary, at least 80% special actions.
-  - An emoji reaction on a recent message happens on nearly every tick.
-  - On top of the reaction, one substantive move: meme drop, callback, web or Bluesky find, or (rarely) plain commentary.
-  - May skip the substantive move if nothing fits.
+  - One substantive move: meme drop, callback, web or Bluesky find, or (rarely) plain commentary.
+  - An emoji reaction only when a message earns one, and at most one Homer reaction per message, ever.
+  - May pass completely (no move, no reaction) if nothing fits.
 - **His name:** if someone has said "homer" without a real mention since the last tick, the heartbeat treats that as something to respond to.
 - **Quiet room:** still runs. If nobody has spoken since his last post, the deadness is material: he can comment on it or react to it.
 - **Working when:** judgment call, Joe and the room. Memes are funny, people respond to his posts, and the chat talks more because he is there.

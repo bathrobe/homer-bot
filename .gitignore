@@ -3,5 +3,9 @@ node_modules/
 state.json
 logs/
 .DS_Store
+memes/wall/img/
+memes/wall/rows/
+memes/text-wall/
+memes/text-catalog.yaml
 docs/design-interview.md
 .claude/

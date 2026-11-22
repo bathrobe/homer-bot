@@ -55,7 +55,7 @@ export async function runAtReply(mention: QueuedMention, options: RunAtReplyOpti
     runKind: "at-reply",
     skillFile: "at-reply.md",
     includeMemeCatalog: true,
-    buildLookupTools: createLookupTools, // search_chat, search_bluesky, bluesky_user_posts, read_link; 4 calls per run shared
+    buildLookupTools: createLookupTools, // search_chat, search_bluesky, bluesky_user_posts, read_link, web_search, web_fetch; 4 calls per run shared
     dryRun: options.dryRun,
     convoId,
     mentioningMessageId: mention.messageId,

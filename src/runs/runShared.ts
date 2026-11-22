@@ -13,6 +13,7 @@ import { playlistNoteLine } from "../playlist/playlist.ts";
 import { epithetNoteLine } from "../welcome/epithets.ts";
 import { isSystemMessage } from "../welcome/joins.ts"; // a join line has an id, but it cannot be replied or reacted to
 import { prepareMemeRun, recordMemeUsage } from "./runMemes.ts";
+import { prepareTextTemplateRun, recordTextTemplateUsage } from "./runTextTemplates.ts";
 import { composeFirstUserMessage, type RunResult, type RunSharedOptions } from "./runSharedParts.ts";
 
 export { composeFirstUserMessage, type RunContext, type RunResult, type RunSharedOptions } from "./runSharedParts.ts";
@@ -32,9 +33,11 @@ export async function runShared(options: RunSharedOptions): Promise<RunResult> {
     const shortHandleByDid = await dependencies.fetchShortHandleByDid(session, convoId);
     const messages = await dependencies.fetchRecentMessages(session, convoId, { nowMs });
     const sendableMemes = options.includeMemeCatalog ? await dependencies.loadSendableMemes(session) : null;
+    const textTemplates = options.includeTextTemplates ? await dependencies.loadTextTemplates() : [];
     const state = await dependencies.readState();
     if (state.paused) return pausedResult; // second check, right before the model call
     const memeRun = sendableMemes ? prepareMemeRun({ sendableMemes, state, convoId, nowMs }) : null;
+    const textTemplateRun = prepareTextTemplateRun({ templates: textTemplates, state, convoId, nowMs });
     // 2. Prompt
     const transcript = buildTranscript(messages, { nowMs, shortHandleByDid, timeZone: config.schedule.timeZone });
     const ownNotes = options.buildRunNotes({ convoId, messages, state, nowMs, homerDid: session.homerDid, shortHandleByDid });
@@ -42,7 +45,7 @@ export async function runShared(options: RunSharedOptions): Promise<RunResult> {
     const hasSharedNotes = options.runKind === "heartbeat" || options.runKind === "at-reply";
     const runNotes = hasSharedNotes ? [ownNotes, ...sharedLines].join("\n") : ownNotes;
     const catalogText = memeRun?.catalogText;
-    const firstUserMessage = (runLog.firstUserMessage = composeFirstUserMessage({ transcript, catalogText, runNotes }));
+    const firstUserMessage = (runLog.firstUserMessage = composeFirstUserMessage({ transcript, catalogText, textCatalogText: textTemplateRun.catalogText, runNotes }));
     // 3–4. Tool loop; every `post` goes through the plan check inside it
     const loopResult = await dependencies.runToolLoop({
       messages: [{ role: "system", content: composeSystemPrompt(options.skillFile) }, { role: "user", content: firstUserMessage }],
@@ -54,6 +57,7 @@ export async function runShared(options: RunSharedOptions): Promise<RunResult> {
         homerDid: session.homerDid,
         mentioningMessageId: options.mentioningMessageId,
         memeUsage: memeRun?.memeUsage, // absent → every meme action is rejected
+        textTemplateUsage: textTemplateRun.usage,
         playlistVideoIds: (state.playlist ?? []).map((song) => song.videoId),
         ...options.extraPlanCheckContext,
       },
@@ -80,6 +84,7 @@ export async function runShared(options: RunSharedOptions): Promise<RunResult> {
           const finishedAtIso = new Date().toISOString();
           options.recordFinishedRun?.(stateToChange, finishedAtIso, { plan: plan!, sent: runLog.sent });
           recordMemeUsage(stateToChange, convoId, runLog.sent, finishedAtIso); // only memes that landed
+          recordTextTemplateUsage(stateToChange, convoId, runLog.sent, finishedAtIso);
         });
       }
     }

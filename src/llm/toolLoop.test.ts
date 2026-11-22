@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fixtureMessages, react, text } from "../plan/validatePlanTestHelpers.ts";
 import { postReply, runScript, startMessages, textReply, toolCallReply } from "./toolLoopTestHelpers.ts";
 
-const soupId = fixtureMessages[0].id;
+const soupId = fixtureMessages[2].id; // a message Homer has not reacted to yet
 const validPost = () => postReply(text("soup is good"), react(soupId, "🍲"));
 const rejectedPost = () => postReply(react("3madeupid", "🍲")); // not a real message id
 

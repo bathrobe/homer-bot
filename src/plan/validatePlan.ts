@@ -12,6 +12,7 @@ import {
 import { checkNoHeartbeatGm, checkQuietRoom } from "./heartbeatPaceRules.ts";
 import { checkPlaylist } from "../playlist/playlistRule.ts";
 import { checkWelcome } from "../welcome/welcomeRule.ts";
+import { checkTextTemplates } from "./textTemplateRule.ts";
 import { checkNoSecondReply } from "./repeatReplyRule.ts";
 import { checkAtReplyShape, checkGmShape, checkOnePostLinkPerMessage, cleanPlanText } from "./planShapeRules.ts";
 
@@ -19,7 +20,7 @@ export type { PlanCheckContext, RunKind } from "./planRules.ts";
 
 export type ValidatePlanResult = { ok: true; plan: PostPlan } | { ok: false; error: string };
 
-const planRules = [checkSendCap, checkRealMessageIds, checkNoRepeatReactions, checkMemes, checkGmShape, checkAtReplyShape, checkOnePostLinkPerMessage, checkNoSecondReply, checkQuietRoom, checkNoHeartbeatGm, checkPlaylist, checkWelcome];
+const planRules = [checkSendCap, checkRealMessageIds, checkNoRepeatReactions, checkMemes, checkTextTemplates, checkGmShape, checkAtReplyShape, checkOnePostLinkPerMessage, checkNoSecondReply, checkQuietRoom, checkNoHeartbeatGm, checkPlaylist, checkWelcome];
 
 function rejection(problems: string[]): { ok: false; error: string } {
   const list = problems.map((problem) => `- ${problem}`).join("\n");

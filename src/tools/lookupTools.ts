@@ -5,6 +5,8 @@ import { createBlueskyUserPostsTool } from "./blueskyUserPosts.ts";
 import { createReadLinkTool } from "./readLink.ts";
 import { createSearchBlueskyTool } from "./searchBluesky.ts";
 import { createSearchChatTool } from "./searchChat.ts";
+import { createWebFetchTool } from "./webFetch.ts";
+import { createWebSearchTool } from "./webSearch.ts";
 
 export type LookupToolsContext = { session: any; convoId: string; shortHandleByDid: Record<string, string>; messages?: any[] };
 
@@ -14,5 +16,7 @@ export function createLookupTools(context: LookupToolsContext): LookupTools {
     search_bluesky: createSearchBlueskyTool(context.session),
     bluesky_user_posts: createBlueskyUserPostsTool(context), // members only when they are in the run's transcript
     read_link: createReadLinkTool(context), // the url comes from a transcript message, never from the model
+    web_search: createWebSearchTool(), // brave search api; only the query leaves
+    web_fetch: createWebFetchTool(), // one public page's text; private addresses refused at every redirect
   };
 }

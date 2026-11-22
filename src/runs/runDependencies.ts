@@ -7,6 +7,7 @@ import { createSession } from "../bluesky/session.ts";
 import { runToolLoop } from "../llm/toolLoop.ts";
 import { writeRunLog } from "../log.ts";
 import { loadSendableMemesOnce } from "./runMemes.ts";
+import { loadTextTemplates } from "../memes/textCatalog.ts";
 import { readState, updateState } from "../state.ts";
 
 export const defaultRunDependencies = {
@@ -16,6 +17,7 @@ export const defaultRunDependencies = {
   fetchMessagesBackTo: fetchMessagesBackTo as (session: any, convoId: string, sinceMs: number) => Promise<{ messages: any[]; reachedStart: boolean }>,
   fetchShortHandleByDid: fetchShortHandleByDid as (session: any, convoId: string) => Promise<Record<string, string>>,
   loadSendableMemes: loadSendableMemesOnce as (session: any) => Promise<any[]>, // catalog, resolved once per process
+  loadTextTemplates: () => loadTextTemplates(), // memes/text-catalog.yaml; [] when the file is missing
   runToolLoop,
   sendPlanAction, // live sends; the Sender checks the allow list and `paused` itself
   readState: () => readState(),
